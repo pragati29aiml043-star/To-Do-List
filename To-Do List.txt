@@ -1,0 +1,111 @@
+#include <stdio.h>
+#include <string.h>
+
+#define MAX_TASKS 100
+#define TASK_LEN 100
+
+struct Task {
+    char name[TASK_LEN];
+    int completed;
+};
+
+struct Task todo[MAX_TASKS];
+int count = 0;
+
+void addTask() {
+    if (count >= MAX_TASKS) {
+        printf("Task list is full!\n");
+        return;
+    }
+
+    printf("Enter task: ");
+    getchar();  // clear input buffer
+    fgets(todo[count].name, TASK_LEN, stdin);
+    todo[count].name[strcspn(todo[count].name, "\n")] = '\0';  // remove newline
+
+    todo[count].completed = 0;
+    count++;
+
+    printf("Task added successfully!\n");
+}
+
+void viewTasks() {
+    if (count == 0) {
+        printf("No tasks available.\n");
+        return;
+    }
+
+    printf("\n--- To-Do List ---\n");
+    for (int i = 0; i < count; i++) {
+        printf("%d. [%c] %s\n", i + 1, todo[i].completed ? 'X' : ' ', todo[i].name);
+    }
+}
+
+void deleteTask() {
+    int taskNo;
+    viewTasks();
+
+    if (count == 0) return;
+
+    printf("Enter task number to delete: ");
+    scanf("%d", &taskNo);
+
+    if (taskNo < 1 || taskNo > count) {
+        printf("Invalid task number!\n");
+        return;
+    }
+
+    for (int i = taskNo - 1; i < count - 1; i++) {
+        todo[i] = todo[i + 1];
+    }
+
+    count--;
+    printf("Task deleted successfully!\n");
+}
+
+void completeTask() {
+    int taskNo;
+    viewTasks();
+
+    if (count == 0) return;
+
+    printf("Enter task number to mark as completed: ");
+    scanf("%d", &taskNo);
+
+    if (taskNo < 1 || taskNo > count) {
+        printf("Invalid task number!\n");
+        return;
+    }
+
+    todo[taskNo - 1].completed = 1;
+    printf("Task marked as completed!\n");
+}
+
+int main() {
+    int choice;
+
+    while (1) {
+        printf("\n==== TO-DO LIST MENU ====\n");
+        printf("1. Add Task\n");
+        printf("2. View Tasks\n");
+        printf("3. Delete Task\n");
+        printf("4. Mark Task Completed\n");
+        printf("5. Exit\n");
+        printf("Enter your choice: ");
+        scanf("%d", &choice);
+
+        switch (choice) {
+            case 1: addTask(); break;
+            case 2: viewTasks(); break;
+            case 3: deleteTask(); break;
+            case 4: completeTask(); break;
+            case 5: 
+                printf("Exiting program…\n");
+                return 0;
+            default:
+                printf("Invalid choice! Try again.\n");
+        }
+    }
+
+    return 0;
+}
